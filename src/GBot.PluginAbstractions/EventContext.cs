@@ -1,5 +1,24 @@
 namespace GBot.PluginAbstractions;
 
+/// <summary>
+/// 消息中被 @ 的用户（官方 <c>mentions[]</c>，不含 @机器人自身时常见）。
+/// </summary>
+public sealed class MentionInfo
+{
+    /// <summary>成员/用户 openid（群优先 member_openid，否则 id）。</summary>
+    public string OpenId { get; init; } = "";
+
+    public string Username { get; init; } = "";
+
+    /// <summary>member / owner / admin。</summary>
+    public string MemberRole { get; init; } = "";
+
+    public bool IsBot { get; init; }
+
+    /// <summary>是否当前机器人自己（官方 is_you）。</summary>
+    public bool IsYou { get; init; }
+}
+
 /// <summary>事件上下文。返回 0=继续传播，1=阻止后续插件。</summary>
 public sealed class EventContext
 {
@@ -43,11 +62,28 @@ public sealed class EventContext
     /// <summary>union_openid（若官方下发）。</summary>
     public string UnionOpenId { get; init; } = "";
 
+    /// <summary>union_user_account：跨应用统一用户账号（官方 author.union_user_account，可能为空）。</summary>
+    public string UnionUserAccount { get; init; } = "";
+
     /// <summary>发送者是否为机器人（author.bot）。</summary>
     public bool IsBot { get; init; }
 
     /// <summary>发送者头像 URL（官方 avatar 或 qqapp CDN 回退）。</summary>
     public string AvatarUrl { get; init; } = "";
+
+    /// <summary>
+    /// 官方 message_type：0=文本，3=结构化卡片，101=并行，102=聊天记录，103=引用。
+    /// </summary>
+    public int MessageType { get; init; }
+
+    /// <summary>官方 mentions（被 @ 的人，通常不含机器人自身）。</summary>
+    public IReadOnlyList<MentionInfo> Mentions { get; init; } = [];
+
+    /// <summary>message_scene.source（如 default）。</summary>
+    public string MessageSceneSource { get; init; } = "";
+
+    /// <summary>message_scene.ext 中的 auth_token（若有）。</summary>
+    public string AuthToken { get; init; } = "";
 
     /// <summary>官方事件名，如 GROUP_AT_MESSAGE_CREATE。</summary>
     public string EventName { get; init; } = "";
@@ -60,6 +96,22 @@ public sealed class EventContext
 
     public IReadOnlyList<MessageSegment> Segments { get; init; } = [];
     public IPluginApi Api { get; init; } = NullPluginApi.Instance;
+
+    /// <summary>
+    /// 被 @ 成员的 openid 列表。
+    /// </summary>
+    /// <param name="includeBots">是否包含机器人账号。</param>
+    /// <param name="includeSelf">是否包含当前机器人自己（is_you）。</param>
+    public IEnumerable<string> GetMentionOpenIds(bool includeBots = false, bool includeSelf = false)
+    {
+        foreach (var m in Mentions)
+        {
+            if (string.IsNullOrWhiteSpace(m.OpenId)) continue;
+            if (!includeSelf && m.IsYou) continue;
+            if (!includeBots && m.IsBot && !m.IsYou) continue;
+            yield return m.OpenId;
+        }
+    }
 
     public string SenderDisplay =>
         !string.IsNullOrWhiteSpace(Nickname) ? Nickname
@@ -82,6 +134,10 @@ public sealed class EventContext
                 RobotId, FromOpenId, markdown, MessageId, keyboard, forceVerifyImageResource, ct),
             _ => Task.FromResult(ApiResponse.Fail($"无法回复：未知场景 {Scene}")),
         };
+
+    /// <summary>按场景回复图文卡片（msg_type=8）；互动/入退群事件自动改用 <c>event_id</c>。</summary>
+    public Task<ApiResponse> ReplyCardAsync(MessageCard card, CancellationToken ct = default)
+        => Api.ReplyCardAsync(this, card, ct);
 
     /// <summary>按场景上传 URL 并回复富媒体。</summary>
     public Task<ApiResponse> ReplyMediaByUrlAsync(

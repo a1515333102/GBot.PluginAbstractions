@@ -42,7 +42,7 @@ public sealed class MessageSegment
         },
     };
 
-    public static MessageSegment File(
+public static MessageSegment File(
         string url,
         string? filename = null,
         string? contentType = null,
@@ -51,9 +51,26 @@ public sealed class MessageSegment
         Type = "file",
         Data = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["url"] = url,
+            ["url"] = url ?? "",
             ["file"] = filename ?? "",
             ["content_type"] = contentType ?? "file",
+            ["size"] = size.ToString(),
+        },
+    };
+
+    /// <summary>视频附件（video/mp4 等）。</summary>
+    public static MessageSegment Video(
+        string url,
+        string? filename = null,
+        string? contentType = null,
+        long size = 0) => new()
+    {
+        Type = "video",
+        Data = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["url"] = url ?? "",
+            ["file"] = filename ?? "",
+            ["content_type"] = contentType ?? "video",
             ["size"] = size.ToString(),
         },
     };
@@ -132,6 +149,53 @@ public sealed class MessageSegment
             ["cover"] = coverUrl ?? "",
             ["schema"] = schema ?? "",
             ["url"] = rawLink ?? "",
+        },
+    };
+
+    /// <summary>消息中被 @ 的人（官方 mentions[]）。</summary>
+    public static MessageSegment At(
+        string openId,
+        string? username = null,
+        string? memberRole = null,
+        bool isBot = false,
+        bool isYou = false) => new()
+    {
+        Type = "at",
+        Data = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["qq"] = openId ?? "",
+            ["openid"] = openId ?? "",
+            ["name"] = username ?? "",
+            ["member_role"] = memberRole ?? "",
+            ["bot"] = isBot ? "1" : "0",
+            ["is_you"] = isYou ? "1" : "0",
+        },
+    };
+
+    /// <summary>结构化卡片（官方 ark_data，message_type=3）。</summary>
+    public static MessageSegment Ark(
+        string? prompt = null,
+        string? arkType = null,
+        string? arkName = null,
+        string? title = null,
+        string? desc = null,
+        string? jumpUrl = null,
+        string? preview = null,
+        string? source = null,
+        string? fieldsJson = null) => new()
+    {
+        Type = "ark",
+        Data = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["prompt"] = prompt ?? "",
+            ["ark_type"] = arkType ?? "",
+            ["ark_name"] = arkName ?? "",
+            ["title"] = title ?? "",
+            ["desc"] = desc ?? "",
+            ["jump_url"] = jumpUrl ?? "",
+            ["preview"] = preview ?? "",
+            ["source"] = source ?? "",
+            ["fields"] = fieldsJson ?? "",
         },
     };
 }

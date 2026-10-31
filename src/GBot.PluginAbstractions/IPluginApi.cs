@@ -106,6 +106,33 @@ public interface IPluginApi
         string? msgId = null,
         CancellationToken ct = default);
 
+    // ── 图文卡片（msg_type=8）────────────────────────────
+
+    /// <summary>
+    /// 群图文卡片（msg_type=8，card.type=tuwen）。msgId 为空=主动消息（受频控）。
+    /// 文档：https://bot.q.qq.com/wiki/develop/api-v2/autogen/api/v2_groups_group_openid_messages.post.html
+    /// </summary>
+    Task<ApiResponse> SendGroupCardAsync(
+        string robotId,
+        string groupOpenId,
+        MessageCard card,
+        string? msgId = null,
+        CancellationToken ct = default);
+
+    /// <summary>私聊图文卡片（msg_type=8）。</summary>
+    Task<ApiResponse> SendPrivateCardAsync(
+        string robotId,
+        string userOpenId,
+        MessageCard card,
+        string? msgId = null,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// 按事件场景回复图文卡片。互动 / 入退群等通知事件自动改用 <c>event_id</c>
+    /// （这些场景的 <see cref="EventContext.MessageId"/> 是互动 id，不能当 msg_id）。
+    /// </summary>
+    Task<ApiResponse> ReplyCardAsync(EventContext context, MessageCard card, CancellationToken ct = default);
+
     // ── 富媒体 ────────────────────────────────────────────
 
     /// <summary>
@@ -169,6 +196,77 @@ public interface IPluginApi
         string url,
         string? caption = null,
         string? msgId = null,
+        CancellationToken ct = default);
+
+    // ── 素材：Markdown 预上传图片（qqbot-media://）──────
+    // 文档：https://bot.q.qq.com/wiki/develop/api-v2/server-inter/message/material-management.html
+    // 流程：prepare → PUT presigned_url → complete → Markdown 里引用返回的 url
+
+    /// <summary>
+    /// 申请图片上传：POST /v2/media-images/prepare。返回 upload_id / presigned_url / expires_in。
+    /// 一般直接用 <see cref="UploadMediaImageAsync"/> 一步完成。
+    /// </summary>
+    /// <param name="fileName">含扩展名的文件名，扩展名须与 <paramref name="contentType"/> 一致。</param>
+    /// <param name="fileSize">字节数，≤ 10MB。</param>
+    /// <param name="contentType">image/png、image/jpeg、image/gif、image/webp。</param>
+    /// <param name="md5">文件 MD5（32 位十六进制）。</param>
+    /// <param name="sha1">文件 SHA1（40 位十六进制）。</param>
+    Task<ApiResponse> PrepareMediaImageAsync(
+        string robotId,
+        string fileName,
+        long fileSize,
+        string contentType,
+        string md5,
+        string sha1,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// 完成图片上传：POST /v2/media-images/complete。返回 image_id / url / ttl / preview_url，
+    /// 可用 <see cref="MediaImageRef.FromResponse"/> 解析。
+    /// </summary>
+    /// <param name="uploadId">prepare 返回的 upload_id（4 小时内有效）。</param>
+    /// <param name="md5">上传后 COS 返回的 ETag（即文件 MD5，32 位十六进制）。</param>
+    Task<ApiResponse> CompleteMediaImageAsync(
+        string robotId,
+        string uploadId,
+        string md5,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// 一步上传图片素材（本地计算 md5/sha1 → prepare → PUT 直传 → complete），返回 complete 响应。
+    /// 成功后 Markdown 里引用 <see cref="MediaImageRef.Url"/>（形如 <c>qqbot-media://image/v1/…</c>）。
+    /// </summary>
+    /// <param name="fileName">文件名，含扩展名（扩展名决定默认 MIME）。</param>
+    /// <param name="content">图片二进制，≤ 10MB，仅 png/jpeg/gif/webp。</param>
+    /// <param name="contentType">留空则按文件名后缀推断。</param>
+    Task<ApiResponse> UploadMediaImageAsync(
+        string robotId,
+        string fileName,
+        byte[] content,
+        string? contentType = null,
+        CancellationToken ct = default);
+
+    /// <summary>下载公网图片并上传为素材（png/jpeg/gif/webp，≤ 10MB）。</summary>
+    Task<ApiResponse> UploadMediaImageFromUrlAsync(
+        string robotId,
+        string imageUrl,
+        string? fileName = null,
+        string? contentType = null,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// 查询有效图片：GET /v2/media-images?cursor=…（按上传时间倒序，游标翻页）。
+    /// 响应可用 <see cref="MediaImageList.FromResponse"/> 解析。
+    /// </summary>
+    Task<ApiResponse> ListMediaImagesAsync(
+        string robotId,
+        string? cursor = null,
+        CancellationToken ct = default);
+
+    /// <summary>删除图片并释放配额：DELETE /v2/media-images/{image_id}/delete。</summary>
+    Task<ApiResponse> DeleteMediaImageAsync(
+        string robotId,
+        string imageId,
         CancellationToken ct = default);
 
     // ── 输入状态 / 流式（C2C）────────────────────────────
@@ -501,6 +599,12 @@ public interface IPluginApi
     /// <see cref="GatewayTrafficInfo.Received"/> 为网关入站帧，<see cref="GatewayTrafficInfo.Sent"/> 为宿主发出的 API 次数。
     /// </summary>
     GatewayTrafficInfo GetGatewayTraffic(string robotId);
+
+    /// <summary>
+    /// 宿主侧机器人列表（已配置账号 + 当前会话状态），含是否在线。
+    /// 插件设置用来勾选，避免手填 AppID。
+    /// </summary>
+    IReadOnlyList<OnlineRobotInfo> ListRobots();
 
     void LogInfo(string message);
     void LogWarning(string message);

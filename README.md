@@ -1,23 +1,35 @@
 # GBot.PluginAbstractions
 
-GBot �����Լ���������������� GBot ��Ϊ˽�У�����������ñ��ֿ⼴�ɿ���������
+GBot 插件契约（公开）。主程序 GBot / BotDock 可为私有；插件作者引用本仓库即可开发与打包。
 
-��ǰ ABI��`PluginAbstractionsVersion` = **1.6.0**��`Major = 1`���г� `abstractionsMajor` �� `1`��
+当前 ABI：`PluginAbstractionsVersion` = **1.8.0**（`Major = 1`，市场清单 `abstractionsMajor` 填 `1`）
+目标框架：`net10.0`（与宿主一致；1.6.0 及以前为 `net8.0`，宿主已升级 .NET 10）
 
-## ���÷�ʽ
+## 引用方式
 
-`xml
+```xml
 <ItemGroup>
   <ProjectReference Include="..\GBot.PluginAbstractions\src\GBot.PluginAbstractions\GBot.PluginAbstractions.csproj">
     <Private>false</Private>
   </ProjectReference>
 </ItemGroup>
-`
+```
 
-��ѱ��� clone �����غ� `dotnet add reference`��
+或把本仓 clone 到本地后 `dotnet add reference`。
 
-**��Ҫ��** ������г��� zip **��Ҫ**���� `GBot.PluginAbstractions.dll`��`Private=false`����
+**重要：** 打包进市场的 zip **不要**包含 `GBot.PluginAbstractions.dll`（`Private=false`）。
 
-## �ϼ�
+## 版本变化
 
-�� https://github.com/a1515333102/GBot-PluginMarketplace/blob/master/CONTRIBUTING.md
+| 版本 | 主要变化 |
+|------|----------|
+| 1.8.0 | 素材管理：`PrepareMediaImageAsync` / `CompleteMediaImageAsync` / `UploadMediaImageAsync` / `UploadMediaImageFromUrlAsync` / `ListMediaImagesAsync` / `DeleteMediaImageAsync`，Markdown 用 `qqbot-media://` 预上传图（`MediaImageRef.ToMarkdown`）；`EventContext.UnionUserAccount`；TFM 对齐 `net10.0` |
+| 1.7.0 | 图文卡片：`MessageCard.Tuwen(...)` + `SendGroupCardAsync` / `SendPrivateCardAsync` / `ReplyCardAsync`（`msg_type=8`），`OfficialMsgTypes.Card` |
+| 1.6.0 | 群成员列表/详情、批量移除、成员黑名单、入群自动审批策略；`ListRobots` / `GetGatewayTraffic` |
+| 1.5.0 | 自定义菜单 / 指令面板、群成员角色缓存、网关流量信息 |
+
+> 契约升级**只新增方法/类型**时对既有插件二进制兼容（插件照常加载）；要调用新接口，插件需按新版本重新编译。
+
+## 上架
+
+见 https://github.com/a1515333102/GBot-PluginMarketplace/blob/master/CONTRIBUTING.md

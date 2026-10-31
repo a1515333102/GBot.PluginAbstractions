@@ -18,6 +18,9 @@ internal sealed class NullPluginApi : IPluginApi
     public Task<ApiResponse> SendPrivateArkAsync(string robotId, string userOpenId, object ark, string? msgId = null, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> SendGroupEmbedAsync(string robotId, string groupOpenId, object embed, string? msgId = null, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> SendPrivateEmbedAsync(string robotId, string userOpenId, object embed, string? msgId = null, CancellationToken ct = default) => Fail();
+    public Task<ApiResponse> SendGroupCardAsync(string robotId, string groupOpenId, MessageCard card, string? msgId = null, CancellationToken ct = default) => Fail();
+    public Task<ApiResponse> SendPrivateCardAsync(string robotId, string userOpenId, MessageCard card, string? msgId = null, CancellationToken ct = default) => Fail();
+    public Task<ApiResponse> ReplyCardAsync(EventContext context, MessageCard card, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> UploadGroupMediaAsync(string robotId, string groupOpenId, MediaFileType fileType, string? url = null, string? fileDataBase64 = null, bool srvSendMsg = false, string? fileName = null, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> UploadPrivateMediaAsync(string robotId, string userOpenId, MediaFileType fileType, string? url = null, string? fileDataBase64 = null, bool srvSendMsg = false, string? fileName = null, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> SendGroupMediaAsync(string robotId, string groupOpenId, string fileInfo, string? caption = null, string? msgId = null, CancellationToken ct = default) => Fail();
@@ -25,6 +28,12 @@ internal sealed class NullPluginApi : IPluginApi
     public Task<ApiResponse> SendGroupMediaByUrlAsync(string robotId, string groupOpenId, MediaFileType fileType, string url, string? caption = null, string? msgId = null, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> SendPrivateMediaByUrlAsync(string robotId, string userOpenId, MediaFileType fileType, string url, string? caption = null, string? msgId = null, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> SendInputNotifyAsync(string robotId, string userOpenId, string msgId, int inputSeconds = 60, CancellationToken ct = default) => Fail();
+    public Task<ApiResponse> PrepareMediaImageAsync(string robotId, string fileName, long fileSize, string contentType, string md5, string sha1, CancellationToken ct = default) => Fail();
+    public Task<ApiResponse> CompleteMediaImageAsync(string robotId, string uploadId, string md5, CancellationToken ct = default) => Fail();
+    public Task<ApiResponse> UploadMediaImageAsync(string robotId, string fileName, byte[] content, string? contentType = null, CancellationToken ct = default) => Fail();
+    public Task<ApiResponse> UploadMediaImageFromUrlAsync(string robotId, string imageUrl, string? fileName = null, string? contentType = null, CancellationToken ct = default) => Fail();
+    public Task<ApiResponse> ListMediaImagesAsync(string robotId, string? cursor = null, CancellationToken ct = default) => Fail();
+    public Task<ApiResponse> DeleteMediaImageAsync(string robotId, string imageId, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> SendPrivateStreamAsync(string robotId, string userOpenId, string markdown, int state, string? streamId = null, int index = 0, string? msgId = null, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> RecallGroupMessageAsync(string robotId, string groupOpenId, string messageId, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> RecallPrivateMessageAsync(string robotId, string userOpenId, string messageId, CancellationToken ct = default) => Fail();
@@ -110,6 +119,8 @@ internal sealed class NullPluginApi : IPluginApi
     public bool IsGatewayReady(string robotId) => false;
 
     public GatewayTrafficInfo GetGatewayTraffic(string robotId) => default;
+
+    public IReadOnlyList<OnlineRobotInfo> ListRobots() => [];
 
     public void LogInfo(string message) { }
     public void LogWarning(string message) { }

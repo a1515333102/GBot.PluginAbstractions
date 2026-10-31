@@ -35,4 +35,7 @@ public static class OfficialMsgTypes
     public const int Embed = 4;
     public const int InputNotify = 6;
     public const int Media = 7;
+
+    /// <summary>图文卡片（card.type=tuwen），见 <see cref="MessageCard"/>。</summary>
+    public const int Card = 8;
 }
