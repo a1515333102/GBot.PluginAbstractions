@@ -153,12 +153,27 @@ public static MessageSegment File(
     };
 
     /// <summary>消息中被 @ 的人（官方 mentions[]）。</summary>
+    /// <remarks>
+    /// 保留 5 参重载：可选参数会改变 IL 签名，按旧契约编译的插件会在运行时抛
+    /// MissingMethodException。新增字段走独立重载，只增不改。
+    /// </remarks>
     public static MessageSegment At(
         string openId,
         string? username = null,
         string? memberRole = null,
         bool isBot = false,
-        bool isYou = false) => new()
+        bool isYou = false)
+        => At(openId, username, memberRole, isBot, isYou, null);
+
+    /// <summary>消息中被 @ 的人（官方 mentions[]，含群名片）。</summary>
+    /// <param name="memberNickname">群名片（官方 mentions[].member_nickname，群聊时有值）。</param>
+    public static MessageSegment At(
+        string openId,
+        string? username,
+        string? memberRole,
+        bool isBot,
+        bool isYou,
+        string? memberNickname) => new()
     {
         Type = "at",
         Data = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -166,6 +181,7 @@ public static MessageSegment File(
             ["qq"] = openId ?? "",
             ["openid"] = openId ?? "",
             ["name"] = username ?? "",
+            ["member_nickname"] = memberNickname ?? "",
             ["member_role"] = memberRole ?? "",
             ["bot"] = isBot ? "1" : "0",
             ["is_you"] = isYou ? "1" : "0",

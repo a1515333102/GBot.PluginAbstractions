@@ -10,6 +10,9 @@ public sealed class MentionInfo
 
     public string Username { get; init; } = "";
 
+    /// <summary>群名片（官方 mentions[].member_nickname，群聊时有值）。</summary>
+    public string MemberNickname { get; init; } = "";
+
     /// <summary>member / owner / admin。</summary>
     public string MemberRole { get; init; } = "";
 
@@ -56,6 +59,12 @@ public sealed class EventContext
     public string SenderName { get; init; } = "";
     public string Nickname { get; init; } = "";
 
+    /// <summary>
+    /// 群名片（官方 author.member_nickname，群聊专属；用户未设群名片时可能为空）。
+    /// 与 <see cref="Nickname"/>（QQ 昵称 author.username）区分：优先展示群名片时用它。
+    /// </summary>
+    public string MemberNickname { get; init; } = "";
+
     /// <summary>群成员角色：owner（群主） / admin(管理员) / member（群成员）（来自 author.member_role）。</summary>
     public string MemberRole { get; init; } = "";
 
@@ -64,6 +73,15 @@ public sealed class EventContext
 
     /// <summary>union_user_account：跨应用统一用户账号（官方 author.union_user_account，可能为空）。</summary>
     public string UnionUserAccount { get; init; } = "";
+
+    /// <summary>群级 union_openid（官方事件体 d.union_group_openid，跨应用统一群 ID，若官方下发）。</summary>
+    public string UnionGroupOpenId { get; init; } = "";
+
+    /// <summary>展示用昵称：群名片优先，其次 QQ 昵称，都为空时返回空串（不回退 openid）。</summary>
+    public string DisplayNickname =>
+        !string.IsNullOrWhiteSpace(MemberNickname) ? MemberNickname
+        : !string.IsNullOrWhiteSpace(Nickname) ? Nickname
+        : "";
 
     /// <summary>发送者是否为机器人（author.bot）。</summary>
     public bool IsBot { get; init; }
@@ -114,7 +132,8 @@ public sealed class EventContext
     }
 
     public string SenderDisplay =>
-        !string.IsNullOrWhiteSpace(Nickname) ? Nickname
+        !string.IsNullOrWhiteSpace(MemberNickname) ? MemberNickname
+        : !string.IsNullOrWhiteSpace(Nickname) ? Nickname
         : !string.IsNullOrWhiteSpace(SenderName) ? SenderName
         : !string.IsNullOrWhiteSpace(FromOpenId) ? FromOpenId
         : "未知";
