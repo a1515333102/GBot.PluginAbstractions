@@ -20,6 +20,28 @@ public sealed class MentionInfo
 
     /// <summary>是否当前机器人自己（官方 is_you）。</summary>
     public bool IsYou { get; init; }
+
+    /// <summary>
+    /// @ 范围（官方 mentions[].scope）：<c>all</c>=@全体成员，<c>single</c>=指定对象。
+    /// 为 <c>all</c> 时 <see cref="OpenId"/> 通常为空，不应参与逐个艾特。
+    /// </summary>
+    public string Scope { get; init; } = "";
+
+    /// <summary>是否 @全体成员（<see cref="Scope"/> == "all"）。</summary>
+    public bool IsAtAll => string.Equals(Scope, "all", StringComparison.OrdinalIgnoreCase);
+}
+
+/// <summary>
+/// 加群申请的问答项（官方 <c>GROUP_JOIN_REQUEST.verify_info.review_qa_list[]</c>，
+/// 仅 <c>method=admin_review_qa</c> 时下发）。
+/// </summary>
+public sealed class JoinReviewQa
+{
+    /// <summary>管理员设置的问题。</summary>
+    public string Question { get; init; } = "";
+
+    /// <summary>申请人填写的答案。</summary>
+    public string Answer { get; init; } = "";
 }
 
 /// <summary>事件上下文。返回 0=继续传播，1=阻止后续插件。</summary>
@@ -77,6 +99,12 @@ public sealed class EventContext
     /// <summary>群级 union_openid（官方事件体 d.union_group_openid，跨应用统一群 ID，若官方下发）。</summary>
     public string UnionGroupOpenId { get; init; } = "";
 
+    /// <summary>
+    /// 成员的用户级 openid（官方 <c>GROUP_MEMBER_REMOVE</c> 的 <c>user_openid</c>，可能为空）。
+    /// 与 <see cref="FromOpenId"/>（member_openid）互补：同一用户在群内外的两种标识。
+    /// </summary>
+    public string MemberUserOpenId { get; init; } = "";
+
     /// <summary>展示用昵称：群名片优先，其次 QQ 昵称，都为空时返回空串（不回退 openid）。</summary>
     public string DisplayNickname =>
         !string.IsNullOrWhiteSpace(MemberNickname) ? MemberNickname
@@ -102,6 +130,60 @@ public sealed class EventContext
 
     /// <summary>message_scene.ext 中的 auth_token（若有）。</summary>
     public string AuthToken { get; init; } = "";
+
+    /// <summary>
+    /// 互动回调类型（官方 INTERACTION_CREATE 的 <c>type</c>）：
+    /// 11=消息按钮，12=单聊快捷菜单，13=消息反馈，14=清空会话，15=进出故事集，
+    /// 16=切换模型，18=用户授权，19=群授权，20=群授权状态变更。非交互事件为 0。
+    /// </summary>
+    public int InteractionType { get; init; }
+
+    /// <summary>互动回调的 <c>resolved.button_data</c>（按钮 data 字段，通常是指令）。</summary>
+    public string ButtonData { get; init; } = "";
+
+    /// <summary>互动回调的 <c>resolved.button_id</c>。</summary>
+    public string ButtonId { get; init; } = "";
+
+    /// <summary>互动回调 <c>resolved.message_id</c>：被操作的消息 ID（反馈场景为机器人消息 ID）。</summary>
+    public string InteractionMessageId { get; init; } = "";
+
+    /// <summary>互动回调 <c>resolved.feature_id</c>：快捷菜单功能 ID。</summary>
+    public string FeatureId { get; init; } = "";
+
+    /// <summary>消息反馈选项（type=13）：<c>LIKE</c> 点赞 / <c>UNLIKE</c> 点踩。</summary>
+    public string FeedbackOption { get; init; } = "";
+
+    /// <summary>反馈选项是否选中（type=13）。</summary>
+    public bool FeedbackChecked { get; init; }
+
+    /// <summary>互动动作（type=15 为 <c>ENTER_STORY</c>/<c>QUIT_STORY</c>）。</summary>
+    public string InteractionAction { get; init; } = "";
+
+    /// <summary>授权操作场景（type=18/19）：<c>setting</c> 资料页设置 / <c>dialog</c> 弹窗授权。</summary>
+    public string AuthorizeOptScene { get; init; } = "";
+
+    /// <summary>授权范围（type=18/19）：<c>c2c_push</c> / <c>group_push</c>。</summary>
+    public string AuthorizeScope { get; init; } = "";
+
+    /// <summary>互动事件并发的应用 ID（官方 application_id）。</summary>
+    public string ApplicationId { get; init; } = "";
+
+    /// <summary>互动/加好友事件的场景标识串（官方 scene，如 interaction 的 c2c/group/guild）。</summary>
+    public string EventScene { get; init; } = "";
+
+    /// <summary>加好友场景值（官方 FRIEND_ADD 的 scene，整数，1000/1001/…/2004）。</summary>
+    public int FriendScene { get; init; }
+
+    /// <summary>加好友自定义回调数据（官方 scene_param / callback_data），用于区分来源。</summary>
+    public string SceneParam { get; init; } = "";
+
+    /// <summary>机器人分享链接短链码（官方 FRIEND_ADD 的 short_code）。</summary>
+    public string ShortCode { get; init; } = "";
+
+    /// <summary>
+    /// 加群申请的问答列表（官方 verify_info.review_qa_list，method=admin_review_qa 时有值）。
+    /// </summary>
+    public IReadOnlyList<JoinReviewQa> ReviewQaList { get; init; } = [];
 
     /// <summary>官方事件名，如 GROUP_AT_MESSAGE_CREATE。</summary>
     public string EventName { get; init; } = "";
@@ -130,6 +212,9 @@ public sealed class EventContext
             yield return m.OpenId;
         }
     }
+
+    /// <summary>本条消息是否 @ 了全体成员（mentions 中存在 scope=all）。</summary>
+    public bool MentionsAll => Mentions.Any(m => m.IsAtAll);
 
     public string SenderDisplay =>
         !string.IsNullOrWhiteSpace(MemberNickname) ? MemberNickname

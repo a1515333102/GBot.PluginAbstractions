@@ -2,7 +2,7 @@
 
 GBot 插件契约（公开）。主程序 GBot / BotDock 可为私有；插件作者引用本仓库即可开发与打包。
 
-当前 ABI：`PluginAbstractionsVersion` = **1.9.0**（`Major = 1`，市场清单 `abstractionsMajor` 填 `1`）
+当前 ABI：`PluginAbstractionsVersion` = **1.10.0**（`Major = 1`，市场清单 `abstractionsMajor` 填 `1`）
 目标框架：`net10.0`（与宿主一致；1.6.0 及以前为 `net8.0`，宿主已升级 .NET 10）
 
 ## 引用方式
@@ -23,6 +23,7 @@ GBot 插件契约（公开）。主程序 GBot / BotDock 可为私有；插件�
 
 | 版本 | 主要变化 |
 |------|----------|
+| 1.10.0 | `MentionInfo.Scope` / `IsAtAll`（`<@all>` 还原为「@全体成员」并生成 scope=all 的 at 段，`EventContext.MentionsAll`）；`GROUP_JOIN_REQUEST` 问答 `ReviewQaList`（`JoinReviewQa`），问答并入 `Text`；交互回调全量字段 `InteractionType` / `ButtonData` / `ButtonId` / `InteractionMessageId` / `FeatureId` / `FeedbackOption` / `FeedbackChecked` / `InteractionAction` / `AuthorizeOptScene` / `AuthorizeScope` / `ApplicationId` / `EventScene`，`Scene` 按官方 `scene`/`chat_type` 判定；`FRIEND_ADD` 来源 `FriendScene` / `SceneParam` / `ShortCode`；`GroupMemberRemove` 的 `MemberUserOpenId` |
 | 1.9.0 | 群消息字段补齐：`EventContext.MemberNickname`（群名片 `author.member_nickname`）、`EventContext.UnionGroupOpenId`（`d.union_group_openid`）、`EventContext.DisplayNickname`（群名片 → QQ 昵称 → 空串）；`SenderDisplay` 改为群名片优先；`MentionInfo.MemberNickname`；`MessageSegment.At` 新增 6 参重载（原 5 参保留） |
 | 1.8.0 | 素材管理：`PrepareMediaImageAsync` / `CompleteMediaImageAsync` / `UploadMediaImageAsync` / `UploadMediaImageFromUrlAsync` / `ListMediaImagesAsync` / `DeleteMediaImageAsync`，Markdown 用 `qqbot-media://` 预上传图（`MediaImageRef.ToMarkdown`）；`EventContext.UnionUserAccount`；TFM 对齐 `net10.0` |
 | 1.7.0 | 图文卡片：`MessageCard.Tuwen(...)` + `SendGroupCardAsync` / `SendPrivateCardAsync` / `ReplyCardAsync`（`msg_type=8`），`OfficialMsgTypes.Card` |
