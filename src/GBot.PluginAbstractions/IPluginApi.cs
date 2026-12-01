@@ -309,6 +309,19 @@ public interface IPluginApi
         string messageId,
         CancellationToken ct = default);
 
+    // ── 用户资料（需与机器人有好友关系）──────────────────
+
+    /// <summary>
+    /// 获取用户基本信息：GET /v2/users/{user_openid}/info
+    /// （username / avatar / union_openid / allow_proactive_msg）。
+    /// 要求用户与机器人为好友关系，否则返回 <see cref="OfficialErrorCodes.NoFriendRelation"/>（40184001）；
+    /// 响应可用 <see cref="BotUserInfo.FromResponse"/> 解析。
+    /// </summary>
+    Task<ApiResponse> GetUserInfoAsync(
+        string robotId,
+        string userOpenId,
+        CancellationToken ct = default);
+
     // ── 群资料（内邀能力，无权限时会失败）────────────────
 
     /// <summary>获取群基础信息：GET /v2/groups/{group_openid}/info（群名、人数等）。</summary>

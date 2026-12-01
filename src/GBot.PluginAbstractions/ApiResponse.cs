@@ -13,6 +13,18 @@ public sealed class ApiResponse
 
     public bool Ok => string.Equals(Status, "ok", StringComparison.OrdinalIgnoreCase) && Retcode == 0;
 
+    /// <summary>
+    /// 撤回失败，但原因是消息已被其他成员撤回（40064009）。
+    /// 此时目的已达成，调用方不该当成失败重试。
+    /// </summary>
+    public bool IsRecalledByOther => Retcode == OfficialErrorCodes.RecallByOther;
+
+    /// <summary>撤回失败，但原因是本机器人已撤回过（40064010），同样视为已达成。</summary>
+    public bool IsRecalledBySelf => Retcode == OfficialErrorCodes.RecallBySelf;
+
+    /// <summary>消息已不存在（已被自己或他人撤回）——撤回类接口可当作成功处理。</summary>
+    public bool IsAlreadyRecalled => IsRecalledByOther || IsRecalledBySelf;
+
     public static ApiResponse Success(JsonElement? data = null, string raw = "") => new()
     {
         Status = "ok",

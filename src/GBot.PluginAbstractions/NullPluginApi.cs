@@ -37,6 +37,7 @@ internal sealed class NullPluginApi : IPluginApi
     public Task<ApiResponse> SendPrivateStreamAsync(string robotId, string userOpenId, string markdown, int state, string? streamId = null, int index = 0, string? msgId = null, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> RecallGroupMessageAsync(string robotId, string groupOpenId, string messageId, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> RecallPrivateMessageAsync(string robotId, string userOpenId, string messageId, CancellationToken ct = default) => Fail();
+    public Task<ApiResponse> GetUserInfoAsync(string robotId, string userOpenId, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> GetGroupInfoAsync(string robotId, string groupOpenId, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> GetGroupBotStateAsync(string robotId, string groupOpenId, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> GetGroupJoinRequestListAsync(
