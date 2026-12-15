@@ -40,6 +40,9 @@ internal sealed class NullPluginApi : IPluginApi
     public Task<ApiResponse> GetUserInfoAsync(string robotId, string userOpenId, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> GetGroupInfoAsync(string robotId, string groupOpenId, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> GetGroupBotStateAsync(string robotId, string groupOpenId, CancellationToken ct = default) => Fail();
+    public Task<ApiResponse> GetGroupAnnouncementsAsync(
+        string robotId, string groupOpenId, string? cursor = null, int? limit = null,
+        CancellationToken ct = default) => Fail();
     public Task<ApiResponse> GetGroupJoinRequestListAsync(
         string robotId, string groupOpenId, string? cursor = null, int? limit = null, CancellationToken ct = default) => Fail();
     public Task<ApiResponse> ApproveGroupJoinRequestAsync(

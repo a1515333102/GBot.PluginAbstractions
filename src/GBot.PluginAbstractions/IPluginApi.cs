@@ -330,10 +330,24 @@ public interface IPluginApi
         string groupOpenId,
         CancellationToken ct = default);
 
-    /// <summary>获取机器人群内状态：GET /v2/groups/{group_openid}/bot_state。</summary>
+    /// <summary>获取机器人群内状态：GET /v2/groups/{group_openid}/bot_state（含 admin_permissions 管理员权限快照）。</summary>
     Task<ApiResponse> GetGroupBotStateAsync(
         string robotId,
         string groupOpenId,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// 查询群公告列表（分页）：GET /v2/groups/{group_openid}/announces（2026-12-11 新增，30 QPS）。
+    /// 返回公告与入群须知合并列表（入群须知仅在首页出现且排在最前），按时间倒序；
+    /// 响应可用 <see cref="GroupAnnouncementList.FromResponse"/> 解析。无权限时返回 11253。
+    /// </summary>
+    /// <param name="cursor">分页游标；首页传 null/空。</param>
+    /// <param name="limit">单页数量，默认 10，最大 50。</param>
+    Task<ApiResponse> GetGroupAnnouncementsAsync(
+        string robotId,
+        string groupOpenId,
+        string? cursor = null,
+        int? limit = null,
         CancellationToken ct = default);
 
     /// <summary>

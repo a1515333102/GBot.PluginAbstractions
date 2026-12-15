@@ -37,4 +37,16 @@ public enum PluginEventType
 
     /// <summary>互动事件（INTERACTION_CREATE）。</summary>
     Interaction = 30,
+
+    /// <summary>机器人主动消息开关变更（GROUP_BOT_PROACTIVE_MSG_CHANGE，2026-12-11 新增）。</summary>
+    GroupBotProactiveMsgChange = 40,
+
+    /// <summary>机器人接收消息范围变更（GROUP_BOT_RECV_SCOPE_CHANGE，2026-12-11 新增）。</summary>
+    GroupBotRecvScopeChange = 41,
+
+    /// <summary>机器人管理员权限变更（GROUP_BOT_PERMISSION_CHANGE，2026-12-11 新增）。</summary>
+    GroupBotPermissionChange = 42,
+
+    /// <summary>群成员角色变更（GROUP_MEMBER_ROLE_CHANGE，2026-12-11 新增）。</summary>
+    GroupMemberRoleChange = 43,
 }

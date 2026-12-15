@@ -49,6 +49,10 @@ public abstract class BotPluginBase : IBotPlugin
         PluginEventType.GroupMemberRemove => OnGroupMemberRemove(context),
         PluginEventType.GroupJoinRequest => OnGroupJoinRequest(context),
         PluginEventType.Interaction => OnInteraction(context),
+        PluginEventType.GroupBotProactiveMsgChange => OnGroupBotProactiveMsgChange(context),
+        PluginEventType.GroupBotRecvScopeChange => OnGroupBotRecvScopeChange(context),
+        PluginEventType.GroupBotPermissionChange => OnGroupBotPermissionChange(context),
+        PluginEventType.GroupMemberRoleChange => OnGroupMemberRoleChange(context),
         _ => OnUnknownEvent(context),
     };
 
@@ -63,6 +67,10 @@ public abstract class BotPluginBase : IBotPlugin
     public virtual int OnGroupMemberRemove(EventContext context) => 0;
     public virtual int OnGroupJoinRequest(EventContext context) => 0;
     public virtual int OnInteraction(EventContext context) => 0;
+    public virtual int OnGroupBotProactiveMsgChange(EventContext context) => 0;
+    public virtual int OnGroupBotRecvScopeChange(EventContext context) => 0;
+    public virtual int OnGroupBotPermissionChange(EventContext context) => 0;
+    public virtual int OnGroupMemberRoleChange(EventContext context) => 0;
     public virtual int OnUnknownEvent(EventContext context) => 0;
 
     public string GetDataDir()

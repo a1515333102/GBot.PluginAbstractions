@@ -2,7 +2,7 @@
 
 GBot 插件契约（公开）。主程序 GBot / BotDock 可为私有；插件作者引用本仓库即可开发与打包。
 
-当前 ABI：`PluginAbstractionsVersion` = **1.11.0**（`Major = 1`，市场清单 `abstractionsMajor` 填 `1`）
+当前 ABI：`PluginAbstractionsVersion` = **1.12.0**（`Major = 1`，市场清单 `abstractionsMajor` 填 `1`）
 目标框架：`net10.0`（与宿主一致；1.6.0 及以前为 `net8.0`，宿主已升级 .NET 10）
 
 ## 引用方式
@@ -23,6 +23,7 @@ GBot 插件契约（公开）。主程序 GBot / BotDock 可为私有；插件�
 
 | 版本 | 主要变化 |
 |------|----------|
+| 1.12.0 | 群公告：`GetGroupAnnouncementsAsync`（`GET /v2/groups/{group_openid}/announces`）+ `GroupAnnouncement` / `GroupAnnouncementList`（公告与入群须知合并，游标分页，`FromResponse`）；群状态事件：`PluginEventType` 40~43（`GroupBotProactiveMsgChange` / `GroupBotRecvScopeChange` / `GroupBotPermissionChange` / `GroupMemberRoleChange`）与 `BotPluginBase` 对应回调，`EventContext` 增 `OperatorOpenId` / `BotOpenId` / `AllowProactiveMsg` / `PreviousAllowProactiveMsg` / `RecvMsgSetting` / `PreviousRecvMsgSetting` / `PreviousMemberRole` / `AdminPermissions` / `PermissionChanges`；`GroupInfo` 增 `UnionGroupOpenId` / `OwnerOpenId` / `OwnerUnionOpenId`，`GroupBotState` 增 `AdminPermissions`，群模型补齐 `JsonPropertyName` |
 | 1.11.0 | 用户资料：`GetUserInfoAsync`（`GET /v2/users/{user_openid}/info`，10 QPS）+ `BotUserInfo`（`username` / `avatar` / `union_openid` / `allow_proactive_msg`，`FromResponse` 解析）；撤回错误码：`OfficialErrorCodes`（40064004 超时 / 40064009 他人已撤回 / 40064010 自己已撤回 / 40062003 无权限 / 50065001 可重试 / 40184001 无好友关系）与 `ApiResponse.IsRecalledByOther` / `IsRecalledBySelf` / `IsAlreadyRecalled` |
 | 1.10.0 | `MentionInfo.Scope` / `IsAtAll`（`<@all>` 还原为「@全体成员」并生成 scope=all 的 at 段，`EventContext.MentionsAll`）；`GROUP_JOIN_REQUEST` 问答 `ReviewQaList`（`JoinReviewQa`），问答并入 `Text`；交互回调全量字段 `InteractionType` / `ButtonData` / `ButtonId` / `InteractionMessageId` / `FeatureId` / `FeedbackOption` / `FeedbackChecked` / `InteractionAction` / `AuthorizeOptScene` / `AuthorizeScope` / `ApplicationId` / `EventScene`，`Scene` 按官方 `scene`/`chat_type` 判定；`FRIEND_ADD` 来源 `FriendScene` / `SceneParam` / `ShortCode`；`GroupMemberRemove` 的 `MemberUserOpenId` |
 | 1.9.0 | 群消息字段补齐：`EventContext.MemberNickname`（群名片 `author.member_nickname`）、`EventContext.UnionGroupOpenId`（`d.union_group_openid`）、`EventContext.DisplayNickname`（群名片 → QQ 昵称 → 空串）；`SenderDisplay` 改为群名片优先；`MentionInfo.MemberNickname`；`MessageSegment.At` 新增 6 参重载（原 5 参保留） |

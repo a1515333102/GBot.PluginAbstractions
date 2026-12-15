@@ -1,29 +1,197 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace GBot.PluginAbstractions;
 
-/// <summary>GET /v2/groups/{group_openid}/info 响应。</summary>
+/// <summary>
+/// GET /v2/groups/{group_openid}/info 响应。
+/// 2026-12-11 起新增 union_group_openid / owner_openid / owner_union_openid，限频 30 次/秒。
+/// </summary>
 public sealed class GroupInfo
 {
+    [JsonPropertyName("group_openid")]
     public string GroupOpenId { get; init; } = "";
+
+    [JsonPropertyName("group_name")]
     public string GroupName { get; init; } = "";
+
+    [JsonPropertyName("group_finger_memo")]
     public string GroupFingerMemo { get; init; } = "";
+
+    [JsonPropertyName("group_class_text")]
     public string GroupClassText { get; init; } = "";
+
+    [JsonPropertyName("group_tags")]
     public IReadOnlyList<string> GroupTags { get; init; } = [];
+
+    [JsonPropertyName("group_member_num")]
     public int GroupMemberNum { get; init; }
+
+    /// <summary>跨应用关联群 openid（绑定了 3 方应用时才有值）。</summary>
+    [JsonPropertyName("union_group_openid")]
+    public string UnionGroupOpenId { get; init; } = "";
+
+    /// <summary>群主 openid。</summary>
+    [JsonPropertyName("owner_openid")]
+    public string OwnerOpenId { get; init; } = "";
+
+    /// <summary>群主在应用/开放平台下的统一标识（如有）。</summary>
+    [JsonPropertyName("owner_union_openid")]
+    public string OwnerUnionOpenId { get; init; } = "";
 }
 
-/// <summary>GET /v2/groups/{group_openid}/bot_state 响应。</summary>
+/// <summary>
+/// GET /v2/groups/{group_openid}/bot_state 响应。
+/// 2026-12-11 起新增 admin_permissions（机器人管理员权限项及群主授权状态）。
+/// </summary>
 public sealed class GroupBotState
 {
+    [JsonPropertyName("member_openid")]
     public string MemberOpenId { get; init; } = "";
+
     /// <summary>入群时间（RFC3339）。</summary>
+    [JsonPropertyName("joined_at")]
     public string JoinedAt { get; init; } = "";
+
+    [JsonPropertyName("allow_proactive_msg")]
     public bool AllowProactiveMsg { get; init; }
+
     /// <summary>all / only_mention / mention_and_context</summary>
+    [JsonPropertyName("recv_msg_setting")]
     public string RecvMsgSetting { get; init; } = "";
+
     /// <summary>member / owner / admin</summary>
+    [JsonPropertyName("member_role")]
     public string MemberRole { get; init; } = "";
+
+    /// <summary>
+    /// 机器人管理员权限项及群主授权状态（固定 3 项：
+    /// remove_member / recall_others_message / at_all_members；非管理员时为空）。
+    /// </summary>
+    [JsonPropertyName("admin_permissions")]
+    public IReadOnlyList<BotPermissionItem> AdminPermissions { get; init; } = [];
+}
+
+/// <summary>
+/// 机器人管理员权限项（bot_state.admin_permissions[] 与 GROUP_MEMBER_ROLE_CHANGE.admin_permissions[]）。
+/// </summary>
+public sealed class BotPermissionItem
+{
+    /// <summary>remove_member / recall_others_message / at_all_members</summary>
+    [JsonPropertyName("permission")]
+    public string Permission { get; init; } = "";
+
+    /// <summary>群主是否授权机器人使用该项。</summary>
+    [JsonPropertyName("group_authorized")]
+    public bool GroupAuthorized { get; init; }
+}
+
+/// <summary>群管理修改机器人权限时的单项变更（GROUP_BOT_PERMISSION_CHANGE.changes[]）。</summary>
+public sealed class BotPermissionChangeItem
+{
+    /// <summary>remove_member / recall_others_message / at_all_members</summary>
+    [JsonPropertyName("permission")]
+    public string Permission { get; init; } = "";
+
+    /// <summary>变更后是否开启。</summary>
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; init; }
+}
+
+/// <summary>
+/// 群公告 / 入群须知（GET /v2/groups/{group_openid}/announces 响应 announces[]，2026-12-11 新增）。
+/// 文档：https://bot.q.qq.com/wiki/develop/api-v2/autogen/api/v2_groups_group_openid_announces.get.html
+/// </summary>
+public sealed class GroupAnnouncement
+{
+    /// <summary>公告内容。</summary>
+    [JsonPropertyName("content")]
+    public string Content { get; init; } = "";
+
+    /// <summary>发布时间（RFC3339）。</summary>
+    [JsonPropertyName("publish_time")]
+    public string PublishTime { get; init; } = "";
+
+    /// <summary>是否置顶（入群须知恒为 false）。</summary>
+    [JsonPropertyName("pinned")]
+    public bool Pinned { get; init; }
+
+    /// <summary>发布人 openid。</summary>
+    [JsonPropertyName("publisher_openid")]
+    public string PublisherOpenId { get; init; } = "";
+
+    /// <summary>发布人昵称。</summary>
+    [JsonPropertyName("publisher_name")]
+    public string PublisherName { get; init; } = "";
+
+    /// <summary>已读人数（入群须知恒为 0）。</summary>
+    [JsonPropertyName("read_count")]
+    public int ReadCount { get; init; }
+
+    /// <summary>图片 URL 列表。</summary>
+    [JsonPropertyName("images")]
+    public IReadOnlyList<string> Images { get; init; } = [];
+
+    /// <summary>类型：<c>announcement</c>=公告 / <c>instruction</c>=入群须知。</summary>
+    [JsonPropertyName("type")]
+    public string Type { get; init; } = "";
+
+    /// <summary>是否为入群须知（type == instruction）。</summary>
+    public bool IsInstruction => string.Equals(Type, "instruction", StringComparison.OrdinalIgnoreCase);
+}
+
+/// <summary>GET /v2/groups/{group_openid}/announces 响应。</summary>
+public sealed class GroupAnnouncementList
+{
+    /// <summary>
+    /// 公告与入群须知合并列表，按时间倒序；入群须知仅在首页出现且排在最前。
+    /// </summary>
+    [JsonPropertyName("announces")]
+    public IReadOnlyList<GroupAnnouncement> Announces { get; init; } = [];
+
+    /// <summary>下一页游标；空串表示没有更多。</summary>
+    [JsonPropertyName("next_cursor")]
+    public string NextCursor { get; init; } = "";
+
+    /// <summary>从 <see cref="ApiResponse"/> 解析；数据缺失时返回 null。</summary>
+    public static GroupAnnouncementList? FromResponse(ApiResponse? response)
+    {
+        if (response is null || !response.Ok) return null;
+        if (response.Data is { ValueKind: System.Text.Json.JsonValueKind.Object } root)
+        {
+            try
+            {
+                var target = Unwrap(root);
+                return target.ValueKind == System.Text.Json.JsonValueKind.Object
+                    ? target.Deserialize<GroupAnnouncementList>()
+                    : null;
+            }
+            catch (System.Text.Json.JsonException) { return null; }
+        }
+        if (string.IsNullOrWhiteSpace(response.RawJson)) return null;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(response.RawJson);
+            var target = Unwrap(doc.RootElement);
+            return target.ValueKind == System.Text.Json.JsonValueKind.Object
+                ? target.Deserialize<GroupAnnouncementList>()
+                : null;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static System.Text.Json.JsonElement Unwrap(System.Text.Json.JsonElement root)
+    {
+        if (root.ValueKind != System.Text.Json.JsonValueKind.Object) return root;
+        if (!root.TryGetProperty("announces", out _) &&
+            root.TryGetProperty("data", out var inner) &&
+            inner.ValueKind == System.Text.Json.JsonValueKind.Object)
+            return inner;
+        return root;
+    }
 }
 
 /// <summary>GROUP_JOIN_REQUEST 事件体（网关帧中的 d）。</summary>

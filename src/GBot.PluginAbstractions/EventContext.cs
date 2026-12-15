@@ -185,6 +185,48 @@ public sealed class EventContext
     /// </summary>
     public IReadOnlyList<JoinReviewQa> ReviewQaList { get; init; } = [];
 
+    // ── 群机器人状态 / 群成员角色变更事件（2026-12-11 新增）──
+
+    /// <summary>操作者 openid（官方 <c>op_member_openid</c>；群状态 / 权限变更类事件有值）。</summary>
+    public string OperatorOpenId { get; init; } = "";
+
+    /// <summary>机器人 openid（官方 <c>bot_openid</c>；群状态 / 权限变更类事件有值）。</summary>
+    public string BotOpenId { get; init; } = "";
+
+    /// <summary>
+    /// 变更后是否允许主动消息（仅 GROUP_BOT_PROACTIVE_MSG_CHANGE 有值，其余事件为 null）。
+    /// </summary>
+    public bool? AllowProactiveMsg { get; init; }
+
+    /// <summary>变更前是否允许主动消息（仅 GROUP_BOT_PROACTIVE_MSG_CHANGE 有值）。</summary>
+    public bool? PreviousAllowProactiveMsg { get; init; }
+
+    /// <summary>
+    /// 变更后的消息接收范围（仅 GROUP_BOT_RECV_SCOPE_CHANGE 有值）：
+    /// <c>all</c> / <c>only_mention</c> / <c>mention_and_context</c>。
+    /// </summary>
+    public string RecvMsgSetting { get; init; } = "";
+
+    /// <summary>变更前的消息接收范围（仅 GROUP_BOT_RECV_SCOPE_CHANGE 有值）。</summary>
+    public string PreviousRecvMsgSetting { get; init; } = "";
+
+    /// <summary>
+    /// 变更前的群成员角色（仅 GROUP_MEMBER_ROLE_CHANGE 有值）：member / admin / owner。
+    /// 变更后角色见 <see cref="MemberRole"/>。
+    /// </summary>
+    public string PreviousMemberRole { get; init; } = "";
+
+    /// <summary>
+    /// 机器人管理员权限快照（GET bot_state 与 GROUP_MEMBER_ROLE_CHANGE 事件下发；
+    /// 权限项 permission + group_authorized）。
+    /// </summary>
+    public IReadOnlyList<BotPermissionItem> AdminPermissions { get; init; } = [];
+
+    /// <summary>
+    /// 本次权限变更项（仅 GROUP_BOT_PERMISSION_CHANGE 有值，permission + enabled）。
+    /// </summary>
+    public IReadOnlyList<BotPermissionChangeItem> PermissionChanges { get; init; } = [];
+
     /// <summary>官方事件名，如 GROUP_AT_MESSAGE_CREATE。</summary>
     public string EventName { get; init; } = "";
 
