@@ -37,3 +37,11 @@ GBot 插件契约（公开）。主程序 GBot / BotDock 可为私有；插件�
 ## 上架
 
 见 https://github.com/a1515333102/GBot-PluginMarketplace/blob/master/CONTRIBUTING.md
+
+## Rust 契约（`rust` 分支）
+
+Rust 版 BotDock 使用 C ABI + JSON 契约，位于本分支 `rust/` 目录（crate `gbot-plugin-api` 1.13.0，ABI `1.13.0`，在 C# 1.12.0 基础上新增 `on_settings` / `on_settings_apply` 设置回调）。
+
+- 文档：`rust/README.md`
+- 示例插件：`rust/examples/gbot-plugin-echo`
+- **C# 插件 DLL 与 Rust 宿主不兼容**；Rust 插件市场使用市场仓 `rust` 分支，只收录用该契约编译的原生插件。

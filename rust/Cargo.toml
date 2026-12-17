@@ -1,0 +1,10 @@
+[package]
+name = "gbot-plugin-api"
+version = "1.13.0"
+edition = "2021"
+description = "BotDock Rust 插件契约（C ABI + JSON 协议，对应 C# GBot.PluginAbstractions 1.12.0 + 设置回调扩展）"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
