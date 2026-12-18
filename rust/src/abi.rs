@@ -39,13 +39,14 @@ pub struct PluginEntry {
     pub on_unload: extern "C" fn(plugin: *mut c_void) -> i32,
     /// 入参 `EventContext` JSON，返回 `"0"` / `"1"`（或 `{"code":n}`）。
     pub on_event: extern "C" fn(plugin: *mut c_void, event_json: *const c_char) -> *mut c_char,
-    /// 返回设置面板 JSON schema（`{"title":"...","items":[{"key","label","type","value","options"?}]}`）；
+    /// 1.12 布局末尾字段：保持位置不变，后续新增字段一律追加在它之后。
+    pub free_string: extern "C" fn(ptr: *mut c_char),
+    /// 1.13 新增：返回设置面板 JSON schema（`{"title":"...","items":[{"key","label","type","value","options"?}]}`）；
     /// 无设置时返回空串或 `null`。字符串由宿主用 `free_string` 释放。
     pub on_settings: extern "C" fn(plugin: *mut c_void) -> *mut c_char,
-    /// 应用设置：入参为 `{"key": value, ...}` JSON，返回 `{"ok":true,"message":"..."}`
+    /// 1.13 新增：应用设置，入参 `{"key": value, ...}` JSON，返回 `{"ok":true,"message":"..."}`
     /// 或 `{"ok":false,"error":"..."}`。字符串由宿主用 `free_string` 释放。
     pub on_settings_apply: extern "C" fn(plugin: *mut c_void, values_json: *const c_char) -> *mut c_char,
-    pub free_string: extern "C" fn(ptr: *mut c_char),
 }
 
 /// 插件必须导出的入口符号名。

@@ -4,8 +4,9 @@
 因此插件可用任意 Rust 版本编译（只要 `abi_version` 主版本一致）。
 
 - 契约版本：`ABI_MAJOR = 1`、`ABI_MINOR = 13`、`ABI_PATCH = 0`（`ABI_VERSION = 11300`）
+- 兼容性：`PluginEntry` 结构布局随 minor 变化（1.13 在 `free_string` 之后追加 `on_settings` / `on_settings_apply`），宿主校验 **主版本+次版本一致**（`abi_version / 100 == 11300 / 100`）；旧 1.12 插件需用本契约重新编译。
 - 入口符号：`gbot_plugin_entry`（导出 `*const PluginEntry`）
-- 插件回调：`create/destroy/info_json/on_load/on_enable/on_disable/on_unload/on_event/on_settings/on_settings_apply/free_string`
+- 插件回调（按结构体字段顺序）：`create/destroy/info_json/on_load/on_enable/on_disable/on_unload/on_event/free_string/on_settings/on_settings_apply`
 - 宿主回调：`HostFns::call_json(userdata, method, payload_json)`，方法名与 `HostApi` trait 对应（camelCase，见宿主 `plugin_host.rs`）
 - 模型：`models.rs`（事件/消息/ApiResponse）、`group_models.rs`（群/成员/审批/禁言/公告 29 类型）、
   `menu_panel_models.rs`（自定义菜单/指令面板）、`media_models.rs`（MediaFileType/素材图/MessageCard）、
